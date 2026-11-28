@@ -86,6 +86,8 @@ Os testes da API usam H2 em modo de compatibilidade com PostgreSQL e aplicam a m
 
 ## Documentação
 
+- [Protótipo navegável](docs/prototipo/index.html). Abra o arquivo após clonar ou baixar o projeto.
+
 - [Modelo de dados em Mermaid](docs/modelo-de-dados.md)
 - [Rotas da API](docs/api.md)
 - [Criação do banco local](database/bootstrap.sql)

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo navegável | Endpoint Manager</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#152640;background:#edf2f9}
+body{margin:0}
+header{background:#101f38;color:white;padding:1rem max(1rem,calc((100% - 74rem)/2))}
+header a{color:white;font-weight:700;text-decoration:none}
+main{max-width:72rem;margin:auto;padding:1.25rem}
+h1{margin:.25rem 0 .5rem}
+nav,footer{display:flex;gap:.65rem;flex-wrap:wrap;margin:1rem 0}
+button{font:inherit;cursor:pointer;border:1px solid #a4b6d3;border-radius:.5rem;background:white;color:#152640;padding:.65rem 1rem}
+button[aria-pressed=true],#next{background:#2457c5;border-color:#2457c5;color:white}
+button:focus-visible{outline:3px solid #2e63ca;outline-offset:3px}
+#screen{display:block;width:100%;height:auto;border-radius:.55rem;border:1px solid #b6c7e1}
+</style>
+</head>
+<body>
+<header><strong>Endpoint Manager</strong></header>
+<main>
+<h1>Protótipo navegável</h1>
+<p>Explore as jornadas com telas capturadas do MVP e dados fictícios. Use os botões para avançar pela simulação.</p>
+<nav aria-label="Jornadas"></nav>
+<section aria-live="polite">
+<h2 id="step"></h2>
+<p id="instruction"></p>
+</section>
+<img id="screen" width="1440" height="900" alt="">
+<footer><button type="button" id="previous">Voltar</button><button type="button" id="next"></button></footer>
+</main>
+<script>
+const flows = [
+  {name:'Administradora', steps:[
+    ['Acessar o sistema','Entre com o perfil de administradora para acessar o inventário.','01-login.png','Entrar'],
+    ['Consultar disponibilidade','Confira os indicadores de ativos disponíveis na visão geral.','02-dashboard.png','Abrir ativos de TI'],
+    ['Conferir a atribuição','Após editar o ativo, verifique o nome da colaboradora na tabela.','03-ativos-vinculados.png','Reiniciar jornada'],
+  ]},
+  {name:'Solicitante', steps:[
+    ['Acessar o sistema','Entre com o perfil de solicitante para registrar um problema.','01-login.png','Entrar'],
+    ['Abrir e acompanhar o chamado','Após cadastrar a solicitação, confira o número e o status Aberto.','04-chamado-aberto.png','Consultar a resolução'],
+    ['Consultar a resolução','Abra os detalhes para ler a resolução e consultar a data de encerramento.','05-chamado-encerrado.png','Reiniciar jornada'],
+  ]},
+  {name:'Técnico', steps:[
+    ['Acessar o sistema','Entre com o perfil de técnico para atender a equipe.','01-login.png','Entrar'],
+    ['Registrar a resolução','Em um chamado em atendimento, selecione Encerrado e informe a resolução.','07-atendimento.png','Encerrar chamado'],
+    ['Verificar o resultado','Registre a resolução e encerre o chamado. Confira o que ficará visível à solicitante.','05-chamado-encerrado.png','Reiniciar jornada'],
+  ]},
+]
+const navigation = document.querySelector('nav')
+const screen = document.querySelector('#screen')
+const previous = document.querySelector('#previous')
+const next = document.querySelector('#next')
+let active = 0
+let step = 0
+for (const [index, flow] of flows.entries()) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.textContent = flow.name
+  button.onclick = () => { active = index; step = 0; render() }
+  navigation.append(button)
+}
+function render() {
+  const [title, description, image, action] = flows[active].steps[step]
+  document.querySelector('#step').textContent = title
+  document.querySelector('#instruction').textContent = description
+  screen.src = 'telas/' + image
+  screen.alt = 'Tela do Endpoint Manager — ' + title
+  previous.disabled = step === 0
+  next.textContent = action
+  for (const [index, button] of [...navigation.children].entries()) {
+    button.setAttribute('aria-pressed', String(index === active))
+  }
+}
+previous.onclick = () => { step -= 1; render() }
+next.onclick = () => { step = (step + 1) % flows[active].steps.length; render() }
+render()
+</script>
+</body>
+</html>
