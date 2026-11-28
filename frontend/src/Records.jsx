@@ -17,9 +17,9 @@ const fields = {
 
 function Field({ field, value, references, required }) {
   const [name, label, limit, type, display] = field
-  return <label>{label}
-    {limit === 'select' ? <select name={name} defaultValue={value ?? type[0]} required>{type.map((key) => <option key={key} value={key}>{labels[key]}</option>)}</select>
-      : limit === 'reference' ? <select name={name} defaultValue={value ?? ''} required={required}>
+  return <label><span id={'field-' + name}>{label}</span>
+    {limit === 'select' ? <select aria-labelledby={'field-' + name} name={name} defaultValue={value ?? type[0]} required>{type.map((key) => <option key={key} value={key}>{labels[key]}</option>)}</select>
+      : limit === 'reference' ? <select aria-labelledby={'field-' + name} name={name} defaultValue={value ?? ''} required={required}>
         <option value="">{required ? 'Selecione' : 'Sem vínculo'}</option>
         {(references[type] ?? []).map((row) => <option value={row.id} key={row.id}>{row.tag ? `${row.tag} · ` : ''}{row[display]}</option>)}
       </select>
@@ -48,7 +48,7 @@ function Editor({ page, role, modal, references, close, save, busy, error }) {
     </dl> : <form onSubmit={(event) => { event.preventDefault(); save(Object.fromEntries(new FormData(event.currentTarget))) }}>
       {deleting ? <p>Excluir <strong>{row.name}</strong>?</p>
         : ticketEdit ? <>
-          <label>Status<select name="status" value={status} onChange={(event) => setStatus(event.target.value)}>
+          <label><span id="ticket-status-label">Status</span><select aria-labelledby="ticket-status-label" name="status" value={status} onChange={(event) => setStatus(event.target.value)}>
             <option value="EM_ATENDIMENTO">Em atendimento</option><option value="ENCERRADO">Encerrado</option>
           </select></label>
           {status === 'ENCERRADO' && <Field field={['resolution', 'Resolução', 2000, 'textarea']} />}
